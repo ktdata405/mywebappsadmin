@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+
+        <div class="login-box glass">
+            <div class="logo-area">
+                <i class="fa-solid fa-cube"></i>
+            </div>
+            <h2>Admin Portal</h2>
+            <p>Secure Access Point</p>
+
+            <div class="input-field">
+                <input type="text" id="username" placeholder="Username">
+                <i class="fa-regular fa-user"></i>
+            </div>
+
+            <div class="input-field">
+                <input type="password" id="pin" placeholder="Access PIN">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+
+            <button class="btn-glow" onclick="login()">
+                Authenticate <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i>
+            </button>
+
+            <div id="error-msg" class="error-message">
+                <i class="fa-solid fa-triangle-exclamation"></i> Invalid Credentials
+            </div>
+        </div>
+    </div>
+    <script src="js/script.js"></script>
+</body>
+</html>

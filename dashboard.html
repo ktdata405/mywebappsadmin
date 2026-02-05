@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body onload="loadDashboard()">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Admin Panel</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="nav-link active">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Users</span>
+                </a>
+                <a href="#" class="nav-link">
+                    <i class="fa-solid fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <h1>User Management</h1>
+                <div class="header-actions">
+                    <input type="text" id="search-bar" class="search-bar" placeholder="Search users...">
+                    <button class="btn-primary" onclick="openAddUserModal()">
+                        <i class="fa-solid fa-plus"></i> Add User
+                    </button>
+                </div>
+            </header>
+
+            <div id="user-grid" class="user-grid">
+                <!-- User cards will be injected here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="userModal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add New User</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="user-id">
+                <div class="form-group">
+                    <label for="user-firstname">First Name</label>
+                    <input type="text" id="user-firstname">
+                </div>
+                <div class="form-group">
+                    <label for="user-lastname">Last Name</label>
+                    <input type="text" id="user-lastname">
+                </div>
+                <div class="form-group">
+                    <label for="user-email">Email</label>
+                    <input type="email" id="user-email">
+                </div>
+                <div class="form-group">
+                    <label for="user-username">Username</label>
+                    <input type="text" id="user-username">
+                </div>
+                <div class="form-group">
+                    <label for="user-pin">PIN</label>
+                    <input type="password" id="user-pin">
+                </div>
+                <div class="form-group">
+                    <label>Privileges</label>
+                    <div id="features-container" class="features-scroll-container"></div>
+                </div>
+                <button class="btn-primary" onclick="saveUser()">Save User</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loader-overlay" class="loader-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
