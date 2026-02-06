@@ -48,6 +48,7 @@ async function fetchAllData() {
 
 function renderUserGrid(filter = '') {
     const grid = document.getElementById('user-grid');
+    if (!grid) return;
     grid.innerHTML = '';
 
     const filteredUsers = users.filter(user => 
@@ -66,10 +67,35 @@ function renderUserGrid(filter = '') {
         card.className = 'user-card';
         
         let userFeatures = Array.isArray(user.features) ? user.features : [];
+        
+        // Group features for the back of the card
+        const groupedFeatures = {};
+        userFeatures.forEach(feature => {
+            const parts = feature.split('_');
+            const groupName = parts[0];
+            const featureName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0]; 
+            
+            if (!groupedFeatures[groupName]) {
+                groupedFeatures[groupName] = [];
+            }
+            groupedFeatures[groupName].push(featureName.replace(/_/g, ' '));
+        });
 
-        const featureBadges = userFeatures.length > 0 
-            ? userFeatures.map(f => `<span class="feature-badge">${f}</span>`).join('') 
-            : '<span>-</span>';
+        let featureListHtml = '';
+        if (userFeatures.length === 0) {
+             featureListHtml = '<div class="empty-state"><i class="fa-regular fa-folder-open"></i><p>No privileges assigned</p></div>';
+        } else {
+            for (const [group, list] of Object.entries(groupedFeatures)) {
+                featureListHtml += `
+                    <div class="feature-group-item">
+                        <div class="group-header"><i class="fa-solid fa-layer-group"></i> ${group}</div>
+                        <div class="group-tags">
+                            ${list.map(f => `<span class="mini-tag">${f}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }
             
         const statusClass = user.status === 'Active' ? 'status-active' : 'status-inactive';
         
@@ -77,27 +103,73 @@ function renderUserGrid(filter = '') {
         const userInitial = fullName.charAt(0).toUpperCase();
 
         card.innerHTML = `
-            <div class="user-card-header">
-                <div class="avatar">${userInitial}</div>
-                <div class="user-card-info">
-                    <h3>${fullName}</h3>
-                    <p>${user.email || ""}</p>
+            <div class="user-card-inner">
+                <!-- Front Side -->
+                <div class="user-card-front">
+                    <div class="card-front-header">
+                        <div class="status-pill ${statusClass}">
+                            <span class="dot"></span> ${user.status}
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-icon-btn edit" onclick="openEditUserModal('${user.id}')" title="Edit User">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button class="action-icon-btn delete" onclick="deleteUser('${user.id}')" title="Delete User">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card-front-body">
+                        <div class="avatar-large">${userInitial}</div>
+                        <h3>${fullName}</h3>
+                        <p class="email">${user.email || ""}</p>
+                        
+                        <div class="stats-row">
+                            <div class="stat-item">
+                                <span class="stat-value">${userFeatures.length}</span>
+                                <span class="stat-label">Privileges</span>
+                            </div>
+                            <div class="stat-divider"></div>
+                            <div class="stat-item">
+                                <span class="stat-value">${Object.keys(groupedFeatures).length}</span>
+                                <span class="stat-label">Modules</span>
+                            </div>
+                        </div>
+
+                        <button class="view-access-btn" onclick="flipCard(this)">
+                            View Access Details <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            <div class="status-pill ${statusClass}">
-                <span class="dot"></span> ${user.status}
-            </div>
-            <div class="privileges-section">
-                <h4>Privileges</h4>
-                <div class="feature-badges">${featureBadges}</div>
-            </div>
-            <div class="user-card-footer">
-                <button class="action-btn" onclick="openEditUserModal('${user.id}')">Edit</button>
-                <button class="action-btn" onclick="deleteUser('${user.id}')">Delete</button>
+
+                <!-- Back Side -->
+                <div class="user-card-back">
+                    <div class="card-back-header">
+                        <h4>Access Privileges</h4>
+                        <button class="close-back-btn" onclick="unflipCard(this)">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="card-back-body custom-scrollbar">
+                        ${featureListHtml}
+                    </div>
+                </div>
             </div>
         `;
         grid.appendChild(card);
     });
+}
+
+// --- Card Flip Logic ---
+function flipCard(btn) {
+    const card = btn.closest('.user-card');
+    card.classList.add('flipped');
+}
+
+function unflipCard(btn) {
+    const card = btn.closest('.user-card');
+    card.classList.remove('flipped');
 }
 
 // --- User Actions ---
@@ -154,7 +226,9 @@ function renderFeatureCheckboxes(selectedFeatures) {
     for (const [groupName, features] of Object.entries(groups)) {
         const groupDiv = document.createElement('div');
         groupDiv.className = 'feature-group';
-        groupDiv.innerHTML = `<div class="feature-group-title">${groupName}</div>`;
+        
+        const details = document.createElement('details');
+        details.innerHTML = `<summary>${groupName}</summary>`;
         
         const grid = document.createElement('div');
         grid.className = 'checkbox-grid';
@@ -168,13 +242,15 @@ function renderFeatureCheckboxes(selectedFeatures) {
                 </label>
             `;
         });
-        groupDiv.appendChild(grid);
+        details.appendChild(grid);
+        groupDiv.appendChild(details);
         container.appendChild(groupDiv);
     }
 }
 
 function closeModal() {
-    document.getElementById('userModal').style.display = "none";
+    const modal = document.getElementById('userModal');
+    if(modal) modal.style.display = "none";
 }
 
 async function saveUser() {
@@ -258,15 +334,18 @@ async function deleteUser(userId) {
 // --- Utilities ---
 
 function showLoader() {
-    document.getElementById('loader-overlay').style.display = 'flex';
+    const loader = document.getElementById('loader-overlay');
+    if (loader) loader.style.display = 'flex';
 }
 
 function hideLoader() {
-    document.getElementById('loader-overlay').style.display = 'none';
+    const loader = document.getElementById('loader-overlay');
+    if (loader) loader.style.display = 'none';
 }
 
 function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
+    if (!container) return;
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
     toast.textContent = message;
@@ -278,11 +357,46 @@ function showToast(message, type = 'info') {
 }
 
 window.onclick = function(e) {
-    if (e.target == document.getElementById('userModal')) {
+    const modal = document.getElementById('userModal');
+    if (e.target == modal) {
         closeModal();
     }
 }
 
+// --- Authentication ---
+
 function checkAuth() {
-    // Mock implementation
+    if (sessionStorage.getItem('isAuthenticated') !== 'true') {
+        window.location.href = 'index.html';
+    }
+}
+
+async function login() {
+    const username = document.getElementById('username').value;
+    const pin = document.getElementById('pin').value;
+
+    if (!username || !pin) {
+        showMessage("Please enter both username and PIN.", "error");
+        return;
+    }
+
+    if (username === "KT" && pin === "0405") {
+        sessionStorage.setItem('isAuthenticated', 'true');
+        window.location.href = "dashboard.html";
+    } else {
+        showMessage("Invalid Credentials", "error");
+    }
+}
+
+function showMessage(message, type = "error") {
+    const errorMsg = document.getElementById('error-msg');
+    if (!errorMsg) return;
+    errorMsg.textContent = message;
+    errorMsg.className = `error-message ${type}`;
+    errorMsg.style.display = "block";
+}
+
+function logout() {
+    sessionStorage.removeItem('isAuthenticated');
+    window.location.href = "index.html";
 }
